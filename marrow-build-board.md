@@ -13,7 +13,7 @@
 
 ## ▶ NEXT UP
 
-1. ▪ **Enemy interception AI** (Phase 1). Still the single highest-leverage task on the board. Forward-biased spawning is live (`WaveManager.PickSpawnPoint`, `leadTime`/`aheadWeight`), but `ChaseState` still calls `EnemyNav.SetDestination(esm.PlayerTransform.position)` — plain chase-to-current-position, no predicted lead. Ambush spawns alone don't fix the outrun problem once the player evades the first contact; the chase itself needs to cut the player off.
+1. ▪ **Run `Marrow > Build Human Enemies` and playtest** (Phase 1). Interception, enemy damage and the Runner, Crawler and Brute are all written, but none of it has been confirmed in the editor. The question to answer: can you still outrun everything?
 2. 🐛 **Remaining Phase 0 blockers**: enemies/player clipping through walls, out-of-bounds colliders too short, startup framerate hitch. Quick, but still open — should close out before leaning further into Phase 1 build tasks.
 
 If a task is marked ⛔, **stop and ask Matthew** — it's a design call, not an implementation detail.
@@ -44,11 +44,11 @@ Broken things that make everything downstream lie to you. Most are under an hour
 
 - [x] ⛔ DECIDE: how does the game stop you simply outrunning everything? (enemy speed / sprinters / interceptors / stamina / tighter map — probably two of these, not all five)
 - [x] ▪ Rebalance enemy vs. player speed so pure fleeing fails
-- [ ] ▪ Smarter AI: intercept and cut off, don't just chase the transform (path to a predicted future position) — **verified still open, see NEXT UP**
+- [ ] ▪ Smarter AI: intercept and cut off, don't just chase the transform — *written* (`EnemyStateMachine.PredictedPlayerPosition()` + `ChaseState`), **needs a playtest before it ticks**
 - [x] ▪ Spawn enemies *ahead* of the player and around corners, not just behind — implemented in `WaveManager.cs` (`leadTime`, `aheadWeight`, `PickSpawnPoint()` weighted forward-cone pick)
 - [x] ▪ **Multi-enemy-type infrastructure** — `EnemyTypeSO` + `EnemyIdentity`, `ObjectPool` refactored to `Dictionary<EnemyTypeSO, Queue>`, weighted spawn table in `WaveManager` (`spawnWeight`/`firstWave` per type). Also fixed the long-standing `SpawnEnemy` pool leak (dequeued before its guards). Enemy types are now data, not code.
 - [x] ▪ Enemy type: Sprinter (fast, fragile, punishes running) — `Skeleton Sprinter.asset`: 45hp / 20dmg / speed 10, leads hardest (`leadTime` 0.9) so it's the type that actually cuts you off. Enters wave 2.
-- [ ] ▪ Enemy type: Crawler (low, hard to hit, clogs corridors) — *types authored, prefabs not built*: `Skeleton One Leg` / `Skeleton No Legs` are bare model prefabs (no NavMeshAgent, no MonoBehaviours). Their assets exist with `spawnWeight 0` so they can't spawn until the component stack is added. `Skeleton Sprinter Crawler` IS configured and live from wave 5.
+- [ ] ▪ Enemy type: Crawler (low, hard to hit, clogs corridors) — *built, needs a playtest*: `Marrow > Build Human Enemies` makes the human Crawler (35hp / 18dmg / speed 6, enters wave 2) along with the human Runner (wave 1) and Brute (wave 3). `Skeleton One Leg` / `Skeleton No Legs` are still bare model prefabs at `spawnWeight 0`.
 - [x] ▪ Enemy type: Brute/Blocker (slow, tanky, denies a route) — `Skeleton Brute.asset`: 400hp / 55dmg / speed 4, barely leads (it's a wall, not an interceptor). Enters wave 4.
 - [ ] ▪ Enemy attack telegraph — visible AND audible wind-up — *visible half done* (`EnemyTelegraph.cs`: tint + swell ramping across `AttackState.attackWindup`, fired 0.6s before every swing). Audio hook is wired (`windupClip`) but **no clip exists yet** — ticks when Phase 5 supplies one.
 - [ ] ▪ Make escape cost something (stamina, or slow while firing/throwing)

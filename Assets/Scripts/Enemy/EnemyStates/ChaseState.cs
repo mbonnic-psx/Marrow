@@ -16,7 +16,7 @@ public class ChaseState : IState
     private float maxLeadDistance = DefaultMaxLeadDistance;      // cap how far the lead point sits from the player's live position
     private float interceptRange = DefaultInterceptRange;        // below this, chase the live position (avoids twitchy pathing up close)
 
-    private float idleRange = 30f;
+    private float idleRange = 60f;   // past EnemyStateMachine.cullRange: at 30 a far enemy flipped Chase<->Idle and kept stopping
     private float timer;
     private float updateInterval = 0.2f;
     private float repathThreshold = 0.75f;  // don't re-issue a path for a target that barely moved
