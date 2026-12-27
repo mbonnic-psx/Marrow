@@ -35,8 +35,7 @@ public class AttackState : IState
         // Start the clock partway through so the first swing lands after attackWindup rather than a full
         // cooldown. Set in EnterState, not ExitState — pooled enemies can skip exit paths.
         timer = Mathf.Max(0f, attackCoolDown - attackWindup);
-        telegraphed = false;
-        esm.EnemyAnimator.PlayAnimation("attackAnim");
+        telegraphed = false;   // Execute starts the swing with the wind-up
     }
 
     public void Execute()
@@ -56,6 +55,7 @@ public class AttackState : IState
         if (!telegraphed && timer >= attackCoolDown - attackWindup)
         {
             telegraphed = true;
+            esm.EnemyAnimator.RestartAnimation("attackAnim");   // wind-up and swing start together, so the blow lands with the damage
             if (esm.EnemyTelegraph != null)
             {
                 esm.EnemyTelegraph.BeginWindup(attackWindup);
@@ -66,7 +66,6 @@ public class AttackState : IState
         {
             timer = 0f;
             telegraphed = false;
-            esm.EnemyAnimator.PlayAnimation("attackAnim");
             esm.EnemyAttack.Attack(attackExitRange);   // reach covers the whole hysteresis band, so edge swings connect
         }
     }

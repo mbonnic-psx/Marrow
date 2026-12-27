@@ -7,7 +7,21 @@
 
 ---
 
-## ⚠️ Read this first — the game does not spawn enemies right now
+## Update, 27 Dec 2026: the human enemies
+
+Run **`Marrow > Build Human Enemies`** from the menu bar once. It builds the Runner, Crawler and Brute (import
+settings, materials, animators, ragdolls, prefabs, type assets), puts them in the Gameplay `ObjectPool`, and undoes
+the scene's one-enemy-at-a-time test numbers. That replaces steps 1 to 3 of "Unfinished setup" below, which now only
+matter if you want the skeletons back in the mix. Commit the files it creates.
+
+- Stats live on the assets in `Assets/ScriptableObjects/EnemyTypes/`. Building again keeps them.
+- `attackWindup` and `attackCoolDown` match the attack clips. Change them and the hit stops lining up with the fist.
+- Chase animation speed is set from Move Speed when you build, so build again after changing Move Speed.
+- None of this has been run in the editor yet.
+
+---
+
+## ⚠️ Until you run that — the game does not spawn enemies
 
 The enemy system was refactored to be data-driven, and **the editor wiring was never finished.**
 `ObjectPool`'s enemy list is sized to 5 with all slots empty. Until you fill it in, no enemies spawn

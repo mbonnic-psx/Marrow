@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -31,7 +32,9 @@ public class EnemyTelegraph : MonoBehaviour
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");   // URP lit/unlit
     private static readonly int ColorId = Shader.PropertyToID("_Color");           // sprite / built-in
 
+    // One entry per material, not per renderer: a face and its eyes share a mesh but not a colour.
     private Renderer[] renderers;
+    private int[] materialIndices;
     private MaterialPropertyBlock mpb;
     private Color[] baseColors;
     private int[] colorPropIds;   // 0 = this renderer has no colour property worth driving
@@ -65,14 +68,26 @@ public class EnemyTelegraph : MonoBehaviour
     {
         // MaterialPropertyBlock rather than renderer.material: touching .material instantiates a copy per
         // enemy, which leaks across a pooled roster and breaks batching.
-        renderers = GetComponentsInChildren<Renderer>(true);
+        var slotRenderers = new List<Renderer>();
+        var slotIndices = new List<int>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            for (int m = 0; m < r.sharedMaterials.Length; m++)
+            {
+                slotRenderers.Add(r);
+                slotIndices.Add(m);
+            }
+        }
+
+        renderers = slotRenderers.ToArray();
+        materialIndices = slotIndices.ToArray();
         mpb = new MaterialPropertyBlock();
         baseColors = new Color[renderers.Length];
         colorPropIds = new int[renderers.Length];
 
         for (int i = 0; i < renderers.Length; i++)
         {
-            Material mat = renderers[i].sharedMaterial;
+            Material mat = renderers[i].sharedMaterials[materialIndices[i]];
             if (mat == null)
             {
                 continue;
@@ -101,7 +116,8 @@ public class EnemyTelegraph : MonoBehaviour
         if (audioSource && windupClip) audioSource.PlayOneShot(windupClip);
     }
 
-    private void Update()
+    // LateUpdate: the Animator writes the skeleton's scale after Update and would undo the swell.
+    private void LateUpdate()
     {
         if (winding)
         {
@@ -140,9 +156,9 @@ public class EnemyTelegraph : MonoBehaviour
                 continue;
             }
 
-            renderers[i].GetPropertyBlock(mpb);
+            renderers[i].GetPropertyBlock(mpb, materialIndices[i]);
             mpb.SetColor(colorPropIds[i], Color.Lerp(baseColors[i], telegraphColor, amount));
-            renderers[i].SetPropertyBlock(mpb);
+            renderers[i].SetPropertyBlock(mpb, materialIndices[i]);
         }
 
         if (scaleRoot != null)
